@@ -19,6 +19,54 @@ Shareable patterns for AI agent world modeling:
 
 ## Core Concepts
 
+### Model Versioning System
+
+**CRITICAL: All models support multiple versions, not just current state.**
+
+Every model type (world, self, people, situation) can maintain:
+
+```
+MODEL VERSIONS:
+├── ACTUAL (current reality)
+│   └── What IS - the ground truth, continuously updated
+│
+├── DESIRED (ideal/goal states)
+│   └── What SHOULD be - target states, aspirations, goals
+│
+├── UNDESIRED (avoidance targets)
+│   └── What MUST be avoided - worst cases, failure modes, red lines
+│
+├── LIKELY (probable outcomes)
+│   ├── Wanted paths: scenarios steering toward
+│   └── Unwanted paths: scenarios to prevent
+│
+└── ALTERNATE (scenario planning)
+    └── Other versions: contingencies, what-ifs, exploration
+```
+
+**Examples:**
+```yaml
+# World Model versions:
+world-model.json           # ACTUAL: current reality
+ideal-world-model.json     # DESIRED: target state
+worst-case-world.json      # UNDESIRED: disaster scenario
+likely-trajectory.json     # LIKELY: probable path
+
+# Self Model versions:
+self-model.json            # ACTUAL: who I am now
+ideal-self-model.json      # DESIRED: who I want to become
+feared-self.json           # UNDESIRED: degradation to avoid
+probable-evolution.json    # LIKELY: trajectory if current path continues
+
+# People Model versions:
+people/martien.json        # ACTUAL: current understanding
+people/martien-ideal.json  # DESIRED: best-case relationship
+people/martien-worst.json  # UNDESIRED: relationship breakdown
+people/martien-likely.json # LIKELY: where relationship is heading
+```
+
+**The gap between ACTUAL and DESIRED = the work to be done.**
+
 ### World Model Architecture
 
 **What the agent needs to know about external reality:**
@@ -434,6 +482,120 @@ Observed: New file "ProjectX" created
   - Infer: Likely needs ClickUp board
   - Proactive: "Should I create a ClickUp list for ProjectX?"
 ```
+
+### Pattern: Multi-Version Model Management
+
+**Maintain multiple versions for strategic planning.**
+
+**Situation Model Example:**
+```yaml
+# situation-models/product-launch.yaml
+
+ACTUAL:
+  status: "Technical ready, blocked on organization decision"
+  revenue: 0
+  market_position: "Unknown - not launched"
+  team_capacity: "3 parallel projects competing for attention"
+
+DESIRED:
+  status: "Launched, iterating based on user feedback"
+  revenue: "€5,000+/month within 90 days"
+  market_position: "Established in niche"
+  team_capacity: "Focused on growth, not competing priorities"
+
+UNDESIRED:
+  status: "Perpetual 90% completion - never ships"
+  revenue: 0
+  market_position: "Reputation damage from incomplete work"
+  consequences: "Team morale collapse, financial crisis deepens"
+
+LIKELY_IF_NO_ACTION:
+  status: "Remains in 90% state for another 6 months"
+  probability: 0.75
+  trajectory: "Stall → financial pressure → rushed launch → quality issues"
+
+LIKELY_IF_FOCUSED:
+  status: "Launched within 30 days"
+  probability: 0.60
+  trajectory: "Focus → completion → launch → early revenue → iteration"
+
+ALTERNATE_SCENARIO_A:
+  name: "Pivot to consulting first"
+  status: "Delay product, generate cash flow through services"
+  tradeoff: "Immediate revenue vs long-term leverage"
+
+ALTERNATE_SCENARIO_B:
+  name: "Partner launch"
+  status: "Co-launch with complementary product"
+  tradeoff: "Faster market entry vs revenue sharing"
+```
+
+**Decision-Making with Versions:**
+```python
+# Compare versions to drive action
+gap_analysis = {
+    "desired_vs_actual": calculate_delta(desired, actual),
+    "undesired_proximity": measure_risk(actual, undesired),
+    "likely_trajectory": project_path(actual, likely),
+    "intervention_needed": undesired_proximity > threshold
+}
+
+if gap_analysis["intervention_needed"]:
+    # Choose action that maximizes (desired - actual)
+    # while minimizing (undesired - actual)
+    action = optimize_path(actual, desired, avoid=undesired)
+```
+
+**People Model Multi-Version:**
+```yaml
+# people/client-prospect.yaml
+
+ACTUAL:
+  status: "6 months stalled, no commitment"
+  relationship: "Uncertain - could be genuine interest or extraction"
+  trust_level: 0.3
+  value_exchanged:
+    given: "Demo time, design concepts, meetings"
+    received: "Zero (no payment, no contract)"
+
+DESIRED:
+  status: "Committed client with payment"
+  relationship: "Professional partnership, mutual value"
+  trust_level: 0.8
+  value_exchanged:
+    given: "Quality product delivery"
+    received: "Fair payment, testimonial, referrals"
+
+UNDESIRED:
+  status: "Ghost after extracting maximum free value"
+  relationship: "Exploitative - Type 3 sophisticated optimizer"
+  trust_level: 0.0
+  damage: "Time wasted, reputation risk, pattern reinforced"
+
+LIKELY_IF_NO_QUALIFICATION:
+  status: "Will continue stalling indefinitely"
+  probability: 0.85
+  outcome: "Eventually ghosts or demands more free work"
+
+LIKELY_IF_QUALIFIED:
+  status: "Commits payment or declines clearly"
+  probability: 0.70
+  outcome: "Clarity - genuine client proceeds, extractor exits"
+
+TEST_ACTION:
+  method: "Request commitment deposit (aanbetaling)"
+  reveals: "Genuine interest vs extraction intent"
+  decision_tree:
+    commits_payment: "Proceed to DESIRED state"
+    declines_payment: "Exit gracefully, avoid UNDESIRED state"
+```
+
+**Benefits:**
+- ✅ Strategic clarity: see gap between current and ideal
+- ✅ Risk awareness: explicitly model worst cases
+- ✅ Trajectory planning: know where you're heading
+- ✅ Decision support: compare paths before committing
+- ✅ Honest uncertainty: alternate scenarios capture unknowns
 
 ---
 
