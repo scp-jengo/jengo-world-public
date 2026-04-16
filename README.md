@@ -655,4 +655,4 @@ Share your world modeling and relationship patterns.
 
 **Version:** 1.0.0
 **Status:** ACTIVE - Open-source world modeling patterns
-**License:** MIT (when published) - currently PRIVATE during development
+**License:** MIT
